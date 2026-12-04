@@ -1,0 +1,5 @@
+for d in /home/*/; do
+    i=$(basename "$d")
+    cfg="/home/$i/.kube/config"
+    [ -f "$cfg" ] && mkdir -p "$i" && cp "$cfg" "./$i/config"
+done

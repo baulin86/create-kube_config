@@ -1,0 +1,40 @@
+---
+- name: Kube config backup and restore
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    login_ssh: cifrotech
+    password_ssh: "RheujdjhjnLj,hfDGhbhjlt!#69"
+    date_str: "{{ lookup('pipe', 'date +%Y-%m-%d') }}"
+    timestamp: "{{ lookup('pipe', 'date +%Y-%m-%d.%H:%M:%S') }}"
+
+  tasks:
+    - name: "Динамическое определение топ-уровневых групп из инвентаря"
+      shell: |
+        ansible-inventory --list -i {{ ansible_inventory_sources[0] }} 2>/dev/null | python3 -c "
+        import sys, json
+        d = json.load(sys.stdin)
+        all_groups = [k for k in d.keys() if k not in ['all', 'ungrouped', '_meta']]
+        child_groups = set()
+        for g in all_groups:
+            if g in d and 'children' in d[g]:
+                child_groups.update(d[g]['children'])
+        top = sorted([g for g in all_groups if g not in child_groups])
+        print(json.dumps(top))
+        "
+      register: inv_result
+      changed_when: false
+      check_mode: false
+      failed_when: false
+
+    - name: "Установка top_level_groups"
+      set_fact:
+        top_level_groups: "{{ (inv_result.stdout | default('[]') | from_json) if (inv_result.stdout | default('') | length > 0) else [] }}"
+
+    - name: "Обработка группы"
+      include_tasks: process_group.yml
+      loop: "{{ top_level_groups }}"
+      loop_control:
+        loop_var: group_name

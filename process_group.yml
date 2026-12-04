@@ -1,0 +1,102 @@
+---
+# Безопасно получаем список хостов группы (пустой список, если группа не найдена)
+- name: "Получение хостов группы {{ group_name }}"
+  set_fact:
+    group_hosts: "{{ groups.get(group_name, []) }}"
+
+- name: "Пропуск: группа {{ group_name }} не найдена в инвентаре"
+  debug:
+    msg: "Группа '{{ group_name }}' не найдена в инвентаре, пропускаем"
+  when: group_hosts | length == 0
+
+# Обработка группы (только если группа существует и содержит хосты)
+- name: "Обработка группы {{ group_name }}"
+  when: group_hosts | length > 0
+  block:
+    # Определяем реального пользователя группы (из переменной user первого хоста)
+    - name: "Определение пользователя группы {{ group_name }}"
+      set_fact:
+        group_user: "{{ hostvars[group_hosts[0]].user }}"
+
+    # Шаг 2: по каждому хосту в группе kubectl --context {cluster} get no
+    - name: "Проверка контекстов kubectl для группы {{ group_name }}"
+      shell: |
+        kubectl --context "{{ hostvars[host].cluster }}" get no
+      loop: "{{ group_hosts }}"
+      loop_control:
+        loop_var: host
+      become: true
+      become_user: "{{ group_user }}"
+      become_flags: "-H"
+      register: kubectl_results
+      failed_when: false
+
+    # Шаг 3: определяем, была ли ошибка хотя бы в одном контексте
+    - name: "Определение наличия ошибок в контекстах группы {{ group_name }}"
+      set_fact:
+        has_errors: "{{ kubectl_results.results | selectattr('rc', 'ne', '0') | list | length > 0 }}"
+
+    # Шаги 4-9: выполняем только если была ошибка хотя бы в одном контексте
+    - name: "Бэкап  конфигов (группа {{ group_name }})"
+      when: has_errors
+      block:
+        # Шаг 4: cp $HOME/.kube/config $HOME/.kube/config.backup.<timestamp>
+        - name: "Бэкап текущего конфига"
+          shell: |
+            cp "$HOME/.kube/config" "$HOME/.kube/config.backup.{{ timestamp }}"
+          become: true
+          become_user: "{{ group_user }}"
+          become_flags: "-H"
+
+        # Создание каталога с датой
+        - name: "Создание каталога {{ date_str }}"
+          shell: |
+            mkdir -p "$HOME/.kube/{{ date_str }}"
+          become: true
+          become_user: "{{ group_user }}"
+          become_flags: "-H"
+
+        # Шаг 5: ssh {login_ssh}@10.10.10.23 'sudo cat $HOME/.kube/config' > $HOME/.kube/{дата}/{cluster}
+        # Шаг 6: sed -i 's/127.0.0.1/{ip}/g' {cluster}
+        - name: "Скачивание конфига с хоста {{ hostvars[host].inventory_hostname }} и замена IP (группа {{ group_name }})"
+          shell: |
+            set -e
+            TMPFILE=$(mktemp)
+            sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ login_ssh }}@{{ hostvars[host].inventory_hostname }} \
+              'sudo su -c "cat /root/.kube/config"' > "$TMPFILE"
+            if [ ! -s "$TMPFILE" ]; then
+              echo "ERROR: скачанный конфиг пустой для хоста {{ hostvars[host].inventory_hostname }}"
+              rm -f "$TMPFILE"
+              exit 1
+            fi
+            sed -i 's/127\.0\.0\.1/{{ hostvars[host].inventory_hostname }}/g' "$TMPFILE"
+            NEW_NAME="{{ hostvars[host].cluster }}"
+            USER_NAME=$(echo "$NEW_NAME" | cut -d'@' -f1)
+            sed -i "/^clusters:/,/^contexts:/{s/^  name: .*/  name: ${NEW_NAME}/}" "$TMPFILE"
+            sed -i "/^contexts:/,/^current-context:/{s/^    cluster: .*/    cluster: ${NEW_NAME}/}" "$TMPFILE"
+            sed -i "/^contexts:/,/^current-context:/{s/^    user: .*/    user: ${USER_NAME}/}" "$TMPFILE"
+            sed -i "/^contexts:/,/^current-context:/{s/^  name: .*/  name: ${NEW_NAME}/}" "$TMPFILE"
+            sed -i "s/^current-context: .*/current-context: ${NEW_NAME}/" "$TMPFILE"
+            sed -i "/^users:/,0{s/^- name: .*/- name: ${USER_NAME}/}" "$TMPFILE"
+            mv "$TMPFILE" "$HOME/.kube/{{ date_str }}/{{ hostvars[host].cluster }}"
+          loop: "{{ group_hosts }}"
+          loop_control:
+            loop_var: host
+          become: true
+          become_user: "{{ group_user }}"
+          become_flags: "-H"
+          environment:
+            SSHPASS: "{{ password_ssh }}"
+
+        # Шаг 7: перейти в ./$(date +%Y-%m-%d)/
+        # Шаг 8: собрать все config в 1 конфиг
+        # Шаг 9: переместить ./config в $HOME/.kube/
+        - name: "Объединение всех конфигов группы {{ group_name }} и перемещение в .kube"
+          shell: |
+            cd "$HOME/.kube/{{ date_str }}"
+            KUBECONFIG=$(ls -1 | sed 's|^|./|' | tr '\n' ':' | sed 's/:$//') \
+              kubectl config view --flatten > ./config
+            mv ./config "$HOME/.kube/"
+          become: true
+          become_user: "{{ group_user }}"
+          become_flags: "-H"

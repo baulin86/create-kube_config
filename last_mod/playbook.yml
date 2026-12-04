@@ -1,0 +1,39 @@
+---
+- name: Kube config backup and restore
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    login_ssh: cifrotech
+    password_ssh: "CHANGE_ME"
+    ssh_host: 10.10.10.23
+    date_str: "{{ lookup('pipe', 'date +%Y-%m-%d') }}"
+    timestamp: "{{ lookup('pipe', 'date +%Y-%m-%d.%H:%M:%S') }}"
+    top_level_groups:
+      - ferpp
+      - inp
+      - inp_support
+      - isp
+      - kfpp
+      - mvdeg
+      - mvmsk
+      - mvsizo
+      - nsi
+      - paip
+      - paip_kifia
+      - pep
+      - poeso
+      - pok
+      - pvv
+      - ruip
+      - ruip2
+      - vlmonakov
+      - vvyshegorodtsev
+
+  tasks:
+    - name: "Обработка группы"
+      include_tasks: process_group.yml
+      loop: "{{ top_level_groups }}"
+      loop_control:
+        loop_var: group_name

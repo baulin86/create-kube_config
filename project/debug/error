@@ -1,0 +1,52 @@
+KUBECONFIG=./ferpp-ok-kubernetes-admin@cluster.local:./ferpp-zk-kubernetes-admin@cluster.local:./inp-ok-kubernetes-admin@ok-cluster.local:./inp-zk-kubernetes-admin@zk-cluster.local:./kubernetes-admin-isp@isp.zk:./kubernetes-admin-kfpp@kfpp.zk:./kubernetes-admin-kifia@kifia.zk:./mvdeg-zk-admin@mvdeg-zk-test:./nsi_kubernetes-admin@cluster.local:./paip_kubernetes-admin-app@app.cluster.zk:./poeso-kubernetes-admin@cluster.local:./pok-ok-admin@pok-ok-test:./pok-zk-admin@pok-zk-test:./pvv-ok-admin@pvv-ok-test:./pvv-ok-smev-admin@pvv-ok-smev-test:./pvv-zk-admin@pvv-zk-test:./ruip-kubernetes-admin@cluster.local:./sep-ok-kubernetes-admin@cluster.local:./sep-zk-kubernetes-admin@cluster.local kubectl config view --flatten > ./config
+
+grep -r server: 
+nsi_kubernetes-admin@cluster.local:    server: https://10.0.177.139:6443
+mvdeg-zk-admin@mvdeg-zk-test:    server: https://10.0.179.141:6443
+kubernetes-admin-kifia@kifia.zk:    server: https://10.0.179.13:6443
+kubernetes-admin-kfpp@kfpp.zk:    server: https://10.0.182.13:6443
+sep-zk-kubernetes-admin@cluster.local:    server: https://10.0.182.75:6443
+ferpp-zk-kubernetes-admin@cluster.local:    server: https://10.0.177.76:6443
+pvv-ok-smev-admin@pvv-ok-smev-test:    server: https://10.0.180.161:6443
+poeso-kubernetes-admin@cluster.local:    server: https://10.0.182.172:6443
+pvv-zk-admin@pvv-zk-test:    server: https://10.0.176.141:6443
+sep-ok-kubernetes-admin@cluster.local:    server: https://10.0.182.107:6443
+inp-zk-kubernetes-admin@zk-cluster.local:    server: https://10.0.177.17:6443
+ruip-kubernetes-admin@cluster.local:    server: https://10.0.179.76:6443
+pok-zk-admin@pok-zk-test:    server: https://10.0.176.75:6443
+paip_kubernetes-admin-app@app.cluster.zk:    server: https://10.0.178.10:6443
+pok-ok-admin@pok-ok-test:    server: https://10.0.180.75:6443
+config:    server: https://10.0.183.76:6443
+inp-ok-kubernetes-admin@ok-cluster.local:    server: https://10.0.181.17:6443
+ferpp-ok-kubernetes-admin@cluster.local:    server: https://10.0.183.76:6443
+kubernetes-admin-isp@isp.zk:    server: https://10.0.183.143:6443
+pvv-ok-admin@pvv-ok-test:    server: https://10.0.180.141:6443
+
+
+ls
+config                                    inp-zk-kubernetes-admin@zk-cluster.local  mvdeg-zk-admin@mvdeg-zk-test              pok-ok-admin@pok-ok-test            pvv-zk-admin@pvv-zk-test
+ferpp-ok-kubernetes-admin@cluster.local   kubernetes-admin-isp@isp.zk               nsi_kubernetes-admin@cluster.local        pok-zk-admin@pok-zk-test            ruip-kubernetes-admin@cluster.local
+ferpp-zk-kubernetes-admin@cluster.local   kubernetes-admin-kfpp@kfpp.zk             paip_kubernetes-admin-app@app.cluster.zk  pvv-ok-admin@pvv-ok-test            sep-ok-kubernetes-admin@cluster.local
+inp-ok-kubernetes-admin@ok-cluster.local  kubernetes-admin-kifia@kifia.zk           poeso-kubernetes-admin@cluster.local      pvv-ok-smev-admin@pvv-ok-smev-test  sep-zk-kubernetes-admin@cluster.local
+
+
+cat config 
+apiVersion: v1
+clusters:
+- cluster:
+    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUMvakNDQWVhZ0F3SUJBZ0lCQURBTkJna3Foa2lHOXcwQkFRc0ZBREFWTVJNd0VRWURWUVFERXdwcmRXSmwKY201bGRHVnpNQjRYRFRJME1EVXdOakV3TVRrd05Gb1hEVE0wTURVd05ERXdNVGt3TkZvd0ZURVRNQkVHQTFVRQpBeE1LYTNWaVpYSnVaWFJsY3pDQ0FTSXdEUVlKS29aSWh2Y05BUUVCQlFBRGdnRVBBRENDQVFvQ2dnRUJBSlpQCmt3YWQzUGhES3RwYnZvSk1aeTk3R2lpSzFtejY2VlZqc2RZWUl3S3FJbGowVURwZCttWTNJMFhHM21BQ2tRUDkKc1FzQ1YvcnNVRnlXaUFJclBRQ3dCZ0tqRmlabUJjZytJSWx6eU0rZG1uVWRRenFVb0JUYk1MK2tPMjlBNHRXVApYeGp0bEEvak9wN3NqdnZuUUJBcVBPMVQ5ZE1GdzUyVDlFRXZUbS9WZTZINUg0WjN5SVVhY0VNdWRSaWNBN0JNCmJ3N0FiRFFzTnd2b3RmeUNsOTQyT3o2K2d2eTZmMUlJcXB3SEpNVVk4NHZGM3lQZ3JvQ3BPaThRMEdkVmlPc04KUDk2ZnBMOU0rWmVxUHlWRWFLNkNwV0g4aDlmdHgzRnNoQzlLTks5cW5MYnJwM0N1N2FCUmR6OHZNQUpmNTVuYwpiUGhWNkxYT1NQTDJEQ0REUEEwQ0F3RUFBYU5aTUZjd0RnWURWUjBQQVFIL0JBUURBZ0trTUE4R0ExVWRFd0VCCi93UUZNQU1CQWY4d0hRWURWUjBPQkJZRUZFNHJNc3ZkUUN6NUl1VGtxa3lkMDJzSXJLcnFNQlVHQTFVZEVRUU8KTUF5Q0NtdDFZbVZ5Ym1WMFpYTXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBQ3YrYjJOcFU4NGVpL1IvLzZkagppYlJLbWhZT2VPRHpnMFVMZ25kSnJqUzNrcjdBbXlTOFJIak5qQVVOVWs1VElGaFRnREJnbXlPVmJZWUFnd1hOCk9aVDliSHkxVjZlSThnaHRSVzZHMkVVdUltUWNjNTBFaHg5dmtNcVhsUlBkanh3azQyR3JkY2dYbGtwaENYN1MKcnZIZFU2RUJLTnRxSHZvZU1oQjUxaXdxUUlxSlBaUlA3STlRY0hLMGRCVmpYVW1vN0xFTlVzeEtCMC83ajVlcApCaERMVjNRakkrN205bHpLMFVEUXFRcGpaYm9tZkNZLzBtZCsxcWNaZmE3T0tacG0xbkNnL1lRWDZVb2pubmtaCmVlZ3lscVF6Nk5nNU5VUEhtN25PZ3M2UzFrd1ZkSlhkOVhlbG1rNXcwTlNaS0dJSEZZVmc1MDZHMW1raWVWbHcKUWZVPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    server: https://10.0.183.76:6443
+  name: cluster.local
+contexts:
+- context:
+    cluster: cluster.local
+    user: kubernetes-admin
+  name: kubernetes-admin@cluster.local
+current-context: kubernetes-admin@cluster.local
+kind: Config
+preferences: {}
+users:
+- name: kubernetes-admin
+  user:
+    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURJVENDQWdtZ0F3SUJBZ0lJRTliaGhUaVEyKzh3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TkRBMU1EWXhNREU1TURSYUZ3MHlOekEzTURFd01EQXdNREZhTURReApGekFWQmdOVkJBb1REbk41YzNSbGJUcHRZWE4wWlhKek1Sa3dGd1lEVlFRREV4QnJkV0psY201bGRHVnpMV0ZrCmJXbHVNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXpjeGw5Zit2SVptQ09EcUYKaGhwOW54UVYzWnE4WThhSzM1MHBNRlExSk1vUGtKd3ZJY2tCelRZa0tBTHFrN0ErMkwrTFptYVpOQk1EdUt3QwpsQW1DRW4yczJ3eHFEdG5MSW53OW8rVTk4U2l1M1ZINkFhZ3BNTjE3UVJDR01Gbys0T055YUlOaVE5NjFaK3ZzCjlYZ3B0eWp5OG14eVlNT0Y1TjEwU2FKb05QQlhHaXdSa20vcHprNkhJWWNrZ05OM0hyYW5KdUdJazRUWXhTNEEKMkxMOGVaY2xhRDhrcVFoRFNhS0RvTzg5Uy9WQ3pnb0toM3dlRER6UDh4bnFPd0o1d3JQM3ZieFdzUjhidWdTbwozTXZHRDd1QjM2QTNKb3NhRnpTSWxhTUVhQmZHV3NyZjBXRHFEajhNN05ISklQTmw5cGk2ODdWQXVCcjhWN1NICk1Obmxnd0lEQVFBQm8xWXdWREFPQmdOVkhROEJBZjhFQkFNQ0JhQXdFd1lEVlIwbEJBd3dDZ1lJS3dZQkJRVUgKQXdJd0RBWURWUjBUQVFIL0JBSXdBREFmQmdOVkhTTUVHREFXZ0JST0t6TEwzVUFzK1NMazVLcE1uZE5yQ0t5cQo2akFOQmdrcWhraUc5dzBCQVFzRkFBT0NBUUVBRFVEOHRZUzRVd0lwdGtzUFF0RWRTaHl2R2plbmdVaU5tUGtyCkEzd0lPQ1pVZkt4WVBzdHNCbE1nTGV2UTFsSEFwcmdtMnMxQ3BtYWgvSVZ6YmJmREtNb0JUZ1ZPK1Z6WWlFWUIKaUtka0xVTk1qeHBpb0tzSnp6NGRCaGtrZ1QvZkU5MEhhaW1xQi9aeVkwM0p5aW91d1ZUOXByUVByVURmUzhsQwpiajZSWnVCYm56bzVoY1ZCdzhJVmFhOUt3ejhPZi9FaUxWbUxwNU9KR0RLN2x0OWFMaEVEK3hWak96QkJGclRBCnVEbStQVkdiZTdVZVl3aXRNOSs4cThGN0VFSllxdVJMR1JhajFTZVdaa0dCRkZoS2tWMlJ4V2s1Z1cvejExZUEKNkRBdWZJVVVzeE5IQXZYSDhBQUhUVHVKOGphWVVROW8wejRDUDBMQU44cWZiMnRWSlE9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBemN4bDlmK3ZJWm1DT0RxRmhocDlueFFWM1pxOFk4YUszNTBwTUZRMUpNb1BrSnd2Cklja0J6VFlrS0FMcWs3QSsyTCtMWm1hWk5CTUR1S3dDbEFtQ0VuMnMyd3hxRHRuTEludzlvK1U5OFNpdTNWSDYKQWFncE1OMTdRUkNHTUZvKzRPTnlhSU5pUTk2MVordnM5WGdwdHlqeThteHlZTU9GNU4xMFNhSm9OUEJYR2l3UgprbS9wems2SElZY2tnTk4zSHJhbkp1R0lrNFRZeFM0QTJMTDhlWmNsYUQ4a3FRaERTYUtEb084OVMvVkN6Z29LCmgzd2VERHpQOHhucU93SjV3clAzdmJ4V3NSOGJ1Z1NvM012R0Q3dUIzNkEzSm9zYUZ6U0lsYU1FYUJmR1dzcmYKMFdEcURqOE03TkhKSVBObDlwaTY4N1ZBdUJyOFY3U0hNTm5sZ3dJREFRQUJBb0lCQUJ5YW5VMWMxV1d4SlhWVgpSUHZIc05Bc2hZR0FvVkNvNXVKL3dKclVDWExzbHM4OXRodFhDZVlROFdPU1RESnMyNzlhbURDS2NCN1p5Ym1nClJ0ZDJudHFkRnlwM0JrSzhLTXpKUWZRR3g5NCtEbGY2cmVvUENuS2RSaVZiKzVxNjRHUjNtSTVJUEo4OFZEQjIKalQvdERMZEZmTWNQSmJLblduUGVCK3k0SXczQVhpK09lN1hrbXAwcGQxdGl1WUFEQjJWcEVIVzFRTjVvdFN4NApaVC9nNW43UjE3VndtQUdaNnFSZndUdkdJZURka2F6alUxUklWUkNlR3VzaXBqTk1PdDZiTVBpa0FHdXJuZTN5CmcxQzdFSVcyNU1nM0hFbGhncXJnbWFBYVlKa0dySjdiUFNvNFRiRUduZ2FRa2hoVXFOaHdFVHNsR3YyZWFXR1QKcUMxczVha0NnWUVBM0kyQnpKNHBMbTJRWnFGTW5uQkVSVTFUeStIQXR0UmgrQnp4OEl6STNYK1MwVGRERmFoZgpTM3JXRm01TGVPbTJrRlVxN3l2dzd4WWNjV2x6SGF4Ri9mV2pZNWdZSzg5T0FGSnlIZ1RWdkFFZVVzak1HczIwCmtiSUsvTndNTVNoSUFEczdjcFJsc3ZpbzFHa2ZWY1J4OFRZdm5Pd2xUSkl6KzFMZVhuREVqUDhDZ1lFQTd0L1YKbVN2cDNLR3dYcFpDaVZ3Nmo5Qk9KY0NSd04yVnVQZ2VWbUZoditGY01nbDJOdWVtU3BEdUtaZTRROGVUWEFvTwpuKzkrTjdzM0xMc0RzNkY0TnM5bFM5Y0k4bTRqc0NUQnNaQnM4TVVHbmREdnpxZFBiMlpWeTZ1SmUvSlpZYUxsCkFNV056dnBDem5IT1hoYmU1YXZJNEk5YUM5ajRYMDd5S0dIMTgzMENnWUVBMFJaT0FWL0hocjVUOFJmbGZTYk4KY2kzV3pTaGQvSFhuMHNJT0U1QkVOTWhtdFhVQVloM1hDY1dRQkgvWGlPOTRKZWkzNVRueEZaZ09xdTNmTmpoRgp1bmNPeUxJOTUvcUY1Z1JETDNaQjhoUFZYWUlERFQ0S2V6MGc4WXJpL0E5R0F3SWtYNEdUMEZHd0xIN2tOL2tlClZDQ2NqdFhJbm9qVVF1VFM3eEZWSkowQ2dZQlE2NENYVDluOFJNWFRkUUY3T01RWjNjM3JXZzNHRVFwY1M2a3oKUisvdUtYQ3EvcXVPTS9FUVI0SjJrby80WGc1Y1dvZlR4RFMwdW5ZWmNBenorQm9hTHkyNGdGTG1sVXIvcTZQMQorOS83dkRMZW1WM3pXcGc5TzZTS3gwUmV1WjF2eHRmZTZBMSs5U1pXZXhVV3FKYS9wTzc2cTNVc21FYWpPc0lyCnpldWNuUUtCZ1FDT2d0QmUxZWtMRXovNHdvcU9rR2VLYyswa3FwNy9qV2ZrQ2JnL212aXozekltVjdGa0MwSkgKQURJdWhCUXdhcENVdnBFL1lFdC81cnhSOFdYWGdodVRqRzgycEVoM0wxL3dmZXBRRXdqenJkajFTUk5RaDVSaQo5TlZnVEpWNXREZjhCS0NXZUxuVHpVcFl5aWFiVUt3UjkzTjcyWHZ5VEhHb0tmenhRRmFuY2c9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=

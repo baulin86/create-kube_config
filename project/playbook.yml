@@ -1,5 +1,5 @@
 ---
-- name: Kube config backup and restore
+- name: Kube config backup
   hosts: localhost
   connection: local
   gather_facts: false

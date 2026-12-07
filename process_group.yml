@@ -70,15 +70,14 @@
               exit 1
             fi
             sed -i 's/127\.0\.0\.1/{{ hostvars[host].inventory_hostname }}/g' "$TMPFILE"
-            NEW_NAME="{{ hostvars[host].cluster }}"
-            USER_NAME=$(echo "$NEW_NAME" | cut -d'@' -f1)
-            sed -i "/^clusters:/,/^contexts:/{s/^  name: .*/  name: ${NEW_NAME}/}" "$TMPFILE"
-            sed -i "/^contexts:/,/^current-context:/{s/^    cluster: .*/    cluster: ${NEW_NAME}/}" "$TMPFILE"
-            sed -i "/^contexts:/,/^current-context:/{s/^    user: .*/    user: ${USER_NAME}/}" "$TMPFILE"
-            sed -i "/^contexts:/,/^current-context:/{s/^  name: .*/  name: ${NEW_NAME}/}" "$TMPFILE"
-            sed -i "s/^current-context: .*/current-context: ${NEW_NAME}/" "$TMPFILE"
-            sed -i "/^users:/,0{s/^- name: .*/- name: ${USER_NAME}/}" "$TMPFILE"
             mv "$TMPFILE" "$HOME/.kube/{{ date_str }}/{{ hostvars[host].cluster }}"
+            KUBEFILE="$HOME/.kube/{{ date_str }}/{{ hostvars[host].cluster }}"
+            OLD_CONTEXT=$(kubectl --kubeconfig="$KUBEFILE" config current-context 2>/dev/null || true)
+            if [ -n "$OLD_CONTEXT" ] && [ "$OLD_CONTEXT" != "{{ hostvars[host].cluster }}" ]; then
+              kubectl --kubeconfig="$KUBEFILE" config rename-context "$OLD_CONTEXT" "{{ hostvars[host].cluster }}"
+            fi
+            sed -i 's/kubernetes-admin/{{ hostvars[host].cluster.split("@")[0] }}/g' "$KUBEFILE"
+            sed -i 's/cluster.local/{{ hostvars[host].cluster.split("@")[0] }}/g' "$KUBEFILE"
           loop: "{{ group_hosts }}"
           loop_control:
             loop_var: host

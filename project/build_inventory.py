@@ -87,7 +87,7 @@ def build_inventory(archive_path, output_path):
 
                 lines.append('[' + ctx_group + ']')
                 for ip, context_name in hosts:
-                    lines.append(ip + ' user=' + group + ' cluster=' + context_name)
+                    lines.append(group + '_' + ip + ' ansible_host=' + ip + ' user=' + group + ' cluster=' + context_name)
                 lines.append('')
 
         with open(output_path, 'w') as f:
